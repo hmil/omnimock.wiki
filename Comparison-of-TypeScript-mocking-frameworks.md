@@ -2,32 +2,42 @@ This document compares different mocking libraries for TypeScript found on npm.
 
 ## Overview
 
-| Library                          |[safe-mock][1]|[OmniMock][2]|
-|----------------------------------|--------------|-------------|
+| Library                          |[safe-mock][1]|[OmniMock][2]|[Substitute][3]|[ts-mockery][4]|
+|----------------------------------|--------------|-------------|---------------|---------------|
 | **Requirements** 
-| TypeScript version               | >= 2.1       | >= 3.1      |
-| [Requires Proxy](#proxy)         |  _Yes_       |             |
+| TypeScript version               | >= 2.1       | >= 3.1      | >=3.0         | _unknown_     |
+| [Requires Proxy](#proxy)         |  _Yes_       | _Yes_       | _Yes_         | **No**        |
 | **Types of mock** 
-| [Backed mocks](#backed)          | _No_         |  **Yes**    |
-| [Virtual mocks](#virtual)        | **Yes**      |  **Yes**    |
-| [Function mocks](#function)      | **Yes**      |  **Yes**    |
+| [Backed mocks](#backed)          | _No_         |  **Yes**    | _No_          | **Yes**       |
+| [Virtual mocks](#virtual)        | **Yes**      |  **Yes**    | **Yes**       | **Yes**       |
+| [Function mocks](#function)      | **Yes**      |  **Yes**    | _No_          | **Yes**       |
 | **Stubbing features** 
-| [Method/function return value](#return) | **Yes**| **Yes**    |
-| [Method/function throw](#throw)  | **Yes**      |  **Yes**    |
-| [Stub members/getters](#getters) | _No_         |  **Yes**    |
-| [Call forwarding](#forwarding)   | _No_         |  **Yes**    |
-| [Call fake](#fake)               | _No_         |  **Yes**    |
-| [Deep mocks](#deep)              | _No_         |  **Yes**    |
+| [Method/function return value](#return)| **Yes**|  **Yes**    | **Yes**       | **Yes**       |
+| [Method/function throw](#throw)  | **Yes**      |  **Yes**    | _No_          | _No_          |
+| [Stub members/getters](#getters) | _No_         |  **Yes**    | _No_          | **Yes**       |
+| [Call forwarding](#forwarding)   | _No_         |  **Yes**    | _No_          | _No_          |
+| [Call fake](#fake)               | _No_         |  **Yes**    | **Yes**       | **Yes**       |
+| [Deep mocks](#deep)              | _No_         |  **Yes**    | _No_          | members only  |
 | **Verification**
-| [Unexpected calls](#unexpected)  | _partial_    |  **Yes**    |
-| [Missing calls](#missing)        | **Yes**      |  **Yes**    |
+| [Unexpected calls](#unexpected)  | _partial_    |  **Yes**    | _No_          | **Yes**       |
+| [Missing calls](#missing)        | **Yes**      |  **Yes**    | _No_          | **Yes**       |
+| [Argument matchers](#matchers)   | _No_         |  **Yes**    | **Yes**       | partial<sup>2</sup>|
+| [Verify setters](#verify-setters)| _No_         |  _No_       | **Yes**       | _No_          |
 | **Type safety**
-| [Return values](#type-return)    | **Yes**      |  **Yes**    |
-| [Function arguments](#type-args) | _No_         |  **Yes**    |
-| [Templated functions](#template) | **Yes**      |   _No_      |
+| [Return values](#type-return)    | **Yes**      |  **Yes**    |Somewhat<sup>1</sup>| **Yes**  |
+| [Function arguments](#type-args) | _No_         |  **Yes**    | **Yes**       | **Yes**       |
+| [Templated functions](#template) | **Yes**      |   _No_      |   _No_        | **Yes**       |
 | **Developper experience**
-| [Mock is the stub](#setter-is-stub)| Yes        |    No       |
-| [Error messages](#reporting)     |  -           |  -          |
+| [Mock is the stub](#setter-is-stub)| Yes        |    No       |    Yes        | Yes           |
+| [Error messages](#reporting)     |  -           |  -          |  -            |  -            |
+
+<sup>1</sup>Because of the way it deals with the [setter-as-stub](#setter-is-stub) design, Substitute requires you turn off strict null checking, which some may consider an essential feature of TypeScript.  
+<sup>2</sup>Matchers only available for verification, not for expectation setting. This can be worked around by writing some logic in a [fake](#fake).
+
+[1]: https://www.npmjs.com/package/safe-mock
+[2]: https://www.npmjs.com/package/omnimock
+[3]: https://www.npmjs.com/package/@fluffy-spoon/substitute
+[4]: https://www.npmjs.com/package/ts-mockery
 
 ## Features
 
@@ -57,7 +67,7 @@ Mocking the value returned by a function or getter.
 
 ### <a name="throw"></a> Mocking an exception
 
-Mocking a thrown exception upon invocation of the method or getter.
+Mocking a thrown exception upon invocation of the method or getter. Note that if the library supports [fakes](#fake), then to mock an exception you just create a fake which throws that exception. No big deal.
 
 ### <a name="getters"></a> Mocking a getters or members
 
@@ -85,6 +95,14 @@ A library which silently returns an undefined value upon unexpected calls violat
 ### <a name="missing"></a> Missing call verification
 
 Ability to verify that the method was called a given number of times.
+
+### <a name="matchers"></a> Matchers
+
+Argument matchers lets you define different expectations for different invocations of a method based on a set of acceptable parameter values. Similarly, matchers can be used to verify different calls to a method.
+
+### <a name="verify-setters"></a> Verifying setters
+
+Ability to verify that a member of a class or object has been set during the test execution.
 
 ### <a name="type-return"></a> Return value type checking
 
@@ -125,5 +143,13 @@ Frameworks which chose to keep these two functionalities separated are more verb
 
 A good mocking framework produces descriptive error messages to help the developer. This criteria is one of the most important. Unfortunately, an objective comparison of the quality of error reporting between the different frameworks would require a lot of time and energy. Therefore, this criteria has not been evaluated, but it is shown in the grid to remind the reader of the importance of error reporting. Anyone willing to contribute a review of error reporting in these frameworks would be very valuable.
 
-[1]: https://www.npmjs.com/package/safe-mock
-[2]: https://www.npmjs.com/package/omnimock
+## Other libraries
+
+The following are additional mocking libraries not included in the main comparison. Any feedback would be appreciated.
+
+- [ts-mockito](https://www.npmjs.com/package/ts-mockito) : _Does not allow mocking property access, some gaps in type checking_
+- [ts-mock-imports](https://www.npmjs.com/package/ts-mock-imports) : _Seems to focus on patching imported modules._
+- [ts-auto-mock](https://www.npmjs.com/package/ts-auto-mock)
+- [ts-mocks](https://www.npmjs.com/package/ts-mocks) : _Specific to Jasmine.._
+- [strong-mock](https://www.npmjs.com/package/strong-mock) : _States some limitations on getter and call forwarding_
+- [typemoq](https://www.npmjs.com/package/typemoq)
