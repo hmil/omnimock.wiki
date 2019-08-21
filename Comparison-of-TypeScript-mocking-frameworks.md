@@ -2,42 +2,49 @@ This document compares different mocking libraries for TypeScript found on npm.
 
 ## Overview
 
-| Library                          |[safe-mock][1]|[OmniMock][2]|[Substitute][3]|[ts-mockery][4]|
-|----------------------------------|--------------|-------------|---------------|---------------|
+Key: **good points** in bold, _bad points_ in italic, neutral in normal font.
+
+| Library                          |[safe-mock][1]|[OmniMock][2]|[Substitute][3]|[ts-mockery][4]|[ts-mockito][5]|
+|----------------------------------|--------------|-------------|---------------|---------------|---------------|
 | **Requirements** 
-| TypeScript version               | >= 2.1       | >= 3.1      | >=3.0         | _unknown_     |
-| [Requires Proxy](#proxy)         |  _Yes_       | _Yes_       | _Yes_         | **No**        |
+| TypeScript version               | >= 2.1       | >= 3.1      | >=3.0         | _unknown_     | _unknown_     |
+| [Requires Proxy](#proxy)         |  _Yes_       | _Yes_       | _Yes_         | **No**        | depends<sup>3</sup> |
 | **Types of mock** 
-| [Backed mocks](#backed)          | _No_         |  **Yes**    | _No_          | **Yes**       |
-| [Virtual mocks](#virtual)        | **Yes**      |  **Yes**    | **Yes**       | **Yes**       |
-| [Function mocks](#function)      | **Yes**      |  **Yes**    | _No_          | **Yes**       |
+| [Backed mocks](#backed)          | _No_         |  **Yes**    | _No_          | **Yes**       | _No_          |
+| [Virtual mocks](#virtual)        | **Yes**      |  **Yes**    | **Yes**       | **Yes**       | **Yes**       |
+| [Function mocks](#function)      | **Yes**      |  **Yes**    | _No_          | **Yes**       | _No_          |
 | **Stubbing features** 
-| [Method/function return value](#return)| **Yes**|  **Yes**    | **Yes**       | **Yes**       |
-| [Method/function throw](#throw)  | **Yes**      |  **Yes**    | _No_          | _No_          |
-| [Stub members/getters](#getters) | _No_         |  **Yes**    | _No_          | **Yes**       |
-| [Call forwarding](#forwarding)   | _No_         |  **Yes**    | _No_          | _No_          |
-| [Call fake](#fake)               | _No_         |  **Yes**    | **Yes**       | **Yes**       |
-| [Deep mocks](#deep)              | _No_         |  **Yes**    | _No_          | members only  |
+| [Method/function return value](#return)| **Yes**|  **Yes**    | **Yes**       | **Yes**       | **Yes**       |
+| [Method/function throw](#throw)  | **Yes**      |  **Yes**    | _No_          | _No_          | **Yes**       |
+| [Stub members/getters](#getters) | _No_         |  **Yes**    | _No_          | **Yes**       | **Yes**       |
+| [Call forwarding](#forwarding)   | _No_         |  **Yes**    | _No_          | _No_          | _No_          |
+| [Call fake](#fake)               | _No_         |  **Yes**    | **Yes**       | **Yes**       | _partial_<sup>4</sup>|
+| [Deep mocks](#deep)              | _No_         |  **Yes**    | _No_          | members only  | _No_          |
 | **Verification**
-| [Unexpected calls](#unexpected)  | _partial_    |  **Yes**    | _No_          | **Yes**       |
-| [Missing calls](#missing)        | **Yes**      |  **Yes**    | _No_          | **Yes**       |
-| [Argument matchers](#matchers)   | _No_         |  **Yes**    | **Yes**       | partial<sup>2</sup>|
-| [Verify setters](#verify-setters)| _No_         |  _No_       | **Yes**       | _No_          |
+| [Unexpected calls](#unexpected)  | _partial_    |  **Yes**    | _No_          | **Yes**       | **Yes**       |
+| [Missing calls](#missing)        | **Yes**      |  **Yes**    | _No_          | **Yes**       | **Yes**       |
+| [Argument matchers](#matchers)   | _No_         |  **Yes**    | **Yes**       |partial<sup>2</sup>|partial<sup>5</sup>|
+| [Verify setters](#verify-setters)| _No_         |  _No_       | **Yes**       | _No_          | _No_          |
 | **Type safety**
-| [Return values](#type-return)    | **Yes**      |  **Yes**    |Somewhat<sup>1</sup>| **Yes**  |
-| [Function arguments](#type-args) | _No_         |  **Yes**    | **Yes**       | **Yes**       |
-| [Templated functions](#template) | **Yes**      |   _No_      |   _No_        | **Yes**       |
+| [Undefined behavior](#undefined-behavior)| _unknown_ | **No** | _unknown_     | _unknown_     | _Yes_         |
+| [Return values](#type-return)    | **Yes**      |  **Yes**    |Somewhat<sup>1</sup>| **Yes**  | **Yes**       |
+| [Function arguments](#type-args) | _No_         |  **Yes**    | **Yes**       | **Yes**       | **Yes**       |
+| [Templated functions](#template) | **Yes**      |   _No_      |   _No_        | **Yes**       | **Yes**       |
 | **Developper experience**
-| [Mock is the stub](#setter-is-stub)| Yes        |    No       |    Yes        | Yes           |
-| [Error messages](#reporting)     |  -           |  -          |  -            |  -            |
+| [Mock is the stub](#setter-is-stub)| Yes        |    No       |    Yes        | Yes           | No            |
+| [Error messages](#reporting)     |  -           |  -          |  -            |  -            | -             |
 
 <sup>1</sup>Because of the way it deals with the [setter-as-stub](#setter-is-stub) design, Substitute requires you turn off strict null checking, which some may consider an essential feature of TypeScript.  
 <sup>2</sup>Matchers only available for verification, not for expectation setting. This can be worked around by writing some logic in a [fake](#fake).
+<sup>3</sup>Proxy is only required for virtual mocks.
+<sup>4</sup>The prototype of the original method is completely lost. The fake method is effectively typed as `(...any[]) => any`.
+<sup>5</sup>Matchers have type `any`
 
 [1]: https://www.npmjs.com/package/safe-mock
 [2]: https://www.npmjs.com/package/omnimock
 [3]: https://www.npmjs.com/package/@fluffy-spoon/substitute
 [4]: https://www.npmjs.com/package/ts-mockery
+[5]: https://www.npmjs.com/package/ts-mockito
 
 ## Features
 
@@ -60,6 +67,11 @@ Virtual mocks can exhibit strange behaviour at runtime because type information 
 
 The ability to create a mock of a standalone function.  
 Some libraries may be limited to working with objects and methods of objects, but not functions which are not part of an object.
+
+### <a name="undefined-behavior"></a> Undefined behavior
+
+Undefined behavior happens when the runtime behavior of a type breaks the guarantees offered by its type. Then the outcome of program execution is undefined (aka. "random").  
+A mocking framework exhibits undefined behavior when it fills in unspecified method calls or member accesses with a default return value which does not match the type of the method or member (most often `undefined` or `null`). A well designed mocking framework must throw an exception or fail the test whenever behavior for a given action has not been specified, and it is not possible to (type-)safely fallback to a default behavior.
 
 ### <a name="return"></a> Return value
 
@@ -147,7 +159,6 @@ A good mocking framework produces descriptive error messages to help the develop
 
 The following are additional mocking libraries not included in the main comparison. Any feedback would be appreciated.
 
-- [ts-mockito](https://www.npmjs.com/package/ts-mockito) : _Some gaps in type checking._
 - [ts-mock-imports](https://www.npmjs.com/package/ts-mock-imports) : _Seems to focus on patching imported modules._
 - [ts-auto-mock](https://www.npmjs.com/package/ts-auto-mock)
 - [ts-mocks](https://www.npmjs.com/package/ts-mocks) : _Specific to Jasmine._
