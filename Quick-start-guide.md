@@ -62,7 +62,7 @@ Using a custom function is a powerful way to customize the behavior of a mock.
 ```ts
 import { anyString } from 'omnimock';
 
-when(plantMock.process(anyString())).call((ingredient) => ingredient.charAt(0) === 'p' ? 4 : 0);
+when(plantMock.process(anyString())).call(i => i.charAt(0) === 'p' ? 4 : 0);
 
 foodPlant.process('potato') // 4
 foodPlant.process('tomato') // 0
