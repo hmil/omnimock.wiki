@@ -22,7 +22,7 @@ foodPlant.process('potato') === 2; // true
 foodPlant.process('tomato');       // Error: No behavior defined for <plantMock>.process('tomato')
 ```
 
-This method works best for classes which belong to the C in [MVC](https://en.wikipedia.org/wiki/Model%E2%80%93view%E2%80%93controller) (services, controllers, ...).
+This method works best for classes which belong to the C in [MVC](https://en.wikipedia.org/wiki/Model%E2%80%93view%E2%80%93controller) (services, controllers, ...). Check out [mockInstance](#mockInstance) for mocking DTOs and other data objects.
 
 Long call chains can be matched just as easily:
 
@@ -70,7 +70,7 @@ foodPlant.process('tomato') // 0
 
 [The documentation](https://github.com/hmil/omnimock#result-mocking) shows all possible ways to define the result of a call. 
 
-## Using `mockInstance`
+## <a name="mockInstance"></a> Using `mockInstance`
 
 `mockInstance(...)` is a shorthand for `instance(mock(...))`.
 
