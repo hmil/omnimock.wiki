@@ -160,7 +160,7 @@ A good mocking framework produces descriptive error messages to help the develop
 The following are additional mocking libraries not included in the main comparison. Any feedback would be appreciated.
 
 - [ts-mock-imports](https://www.npmjs.com/package/ts-mock-imports) : _Seems to focus on patching imported modules._
-- [ts-auto-mock](https://www.npmjs.com/package/ts-auto-mock)
+- [ts-auto-mock](https://www.npmjs.com/package/ts-auto-mock) : _Automatically generates mock objects from a given type, using a TypeScript transformer._
 - [ts-mocks](https://www.npmjs.com/package/ts-mocks) : _Specific to Jasmine._
 - [strong-mock](https://www.npmjs.com/package/strong-mock) : _States some limitations on getter and call forwarding_
 - [typemoq](https://www.npmjs.com/package/typemoq)
